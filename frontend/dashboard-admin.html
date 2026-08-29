@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitPro — Admin Dashboard</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<div class="dashboard-layout">
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <div class="logo-icon">💪</div>
+      <span class="logo-text">Fit<span>Pro</span></span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Gestión</div>
+      <div class="nav-item active" onclick="showSection('inicio',this)" id="nav-inicio">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Panel General</span>
+      </div>
+      <div class="nav-item" onclick="showSection('usuarios',this)">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Usuarios</span>
+      </div>
+      <div class="nav-item" onclick="showSection('coaches',this)">
+        <span class="nav-icon">👨‍🏫</span>
+        <span class="nav-label">Coaches</span>
+      </div>
+      <div class="nav-item" onclick="showSection('citas',this)">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Citas</span>
+      </div>
+
+      <div class="nav-section-label">Cuenta</div>
+      <div class="nav-item nav-item-danger" onclick="clearSession()">
+        <span class="nav-icon">🚪</span>
+        <span class="nav-label">Cerrar sesión</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="avatar-placeholder avatar-sm" id="sidebar-avatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebar-name">Admin</div>
+          <div class="sidebar-user-role">Administrador</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Overlay -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- ══════════════ MAIN CONTENT ══════════════ -->
+  <main class="main-content">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button class="hamburger-btn" onclick="toggleSidebar()">☰</button>
+        <span class="page-title-top" id="top-bar-title">Panel General</span>
+      </div>
+      <div class="top-bar-right">
+        <div class="avatar-placeholder avatar-sm" id="topbar-avatar" style="cursor:pointer">A</div>
+      </div>
+    </div>
+
+    <div class="dashboard-content">
+
+      <!-- ════════════ SECTION: INICIO ════════════ -->
+      <div class="section-panel active" id="section-inicio">
+        <div class="welcome-banner">
+          <h2>Panel de Administración 👑</h2>
+          <p>Vista general de la plataforma FitPro.</p>
+        </div>
+
+        <div class="dashboard-grid mt-4">
+          <div class="card stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+              <div class="stat-label">Usuarios Totales</div>
+              <div class="stat-value" id="stat-users">0</div>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+              <div class="stat-label">Usuarios Activos</div>
+              <div class="stat-value" id="stat-active-users">0</div>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon">👨‍🏫</div>
+            <div class="stat-info">
+              <div class="stat-label">Coaches</div>
+              <div class="stat-value" id="stat-coaches">0</div>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-info">
+              <div class="stat-label">Citas Agendadas</div>
+              <div class="stat-value" id="stat-appointments">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ SECTION: USUARIOS ════════════ -->
+      <div class="section-panel" id="section-usuarios">
+        <div class="card">
+          <div class="card-header">
+            <h3>Gestión de Usuarios</h3>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="data-table" id="users-table">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Estado</th>
+                    <th>Coach Asignado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody">
+                  <!-- Llenado dinámico -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ SECTION: COACHES ════════════ -->
+      <div class="section-panel" id="section-coaches">
+        <div class="card">
+          <div class="card-header">
+            <h3>Coaches Registrados</h3>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="data-table" id="coaches-table">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Especialidades</th>
+                    <th>Clientes</th>
+                  </tr>
+                </thead>
+                <tbody id="coaches-tbody">
+                  <!-- Llenado dinámico -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ SECTION: CITAS ════════════ -->
+      <div class="section-panel" id="section-citas">
+        <div class="card">
+          <div class="card-header">
+            <h3>Historial de Citas</h3>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="data-table" id="admin-appointments-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Cliente</th>
+                    <th>Coach</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-appointments-tbody">
+                  <!-- Llenado dinámico -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Modal Asignar Coach -->
+<div class="modal" id="assign-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">Asignar Coach</h3>
+      <button class="modal-close" onclick="closeAssignModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="assign-user-id">
+      <div class="form-group">
+        <label class="form-label">Selecciona un Coach</label>
+        <select class="form-select" id="coach-select">
+          <option value="">Selecciona...</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAssignModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="assignCoach()">Guardar Asignación</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/dashboard-admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitPro — Mi Dashboard</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="dashboard-layout">
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <div class="logo-icon">💪</div>
+      <span class="logo-text">Fit<span>Pro</span></span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <div class="nav-item active" onclick="showSection('inicio',this)" id="nav-inicio">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Inicio</span>
+      </div>
+      <div class="nav-item" onclick="showSection('evaluacion',this)">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Mi Evaluación</span>
+      </div>
+      <div class="nav-item" onclick="showSection('rutina',this)">
+        <span class="nav-icon">🏋️</span>
+        <span class="nav-label">Mi Rutina</span>
+      </div>
+      <div class="nav-item" onclick="showSection('alimentacion',this)">
+        <span class="nav-icon">🥗</span>
+        <span class="nav-label">Mi Alimentación</span>
+      </div>
+
+      <div class="nav-section-label">Seguimiento</div>
+      <div class="nav-item" onclick="showSection('progreso',this)">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label">Mi Progreso</span>
+      </div>
+      <div class="nav-item" onclick="showSection('coach',this)">
+        <span class="nav-icon">👨‍🏫</span>
+        <span class="nav-label">Mi Coach</span>
+      </div>
+      <div class="nav-item" onclick="showSection('citas',this)">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Citas</span>
+        <span class="nav-badge" id="appt-badge" style="display:none">0</span>
+      </div>
+
+      <div class="nav-section-label">Cuenta</div>
+      <div class="nav-item nav-item-danger" onclick="clearSession()">
+        <span class="nav-icon">🚪</span>
+        <span class="nav-label">Cerrar sesión</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="avatar-placeholder avatar-sm" id="sidebar-avatar">?</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebar-name">Cargando...</div>
+          <div class="sidebar-user-role">Cliente</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Overlay -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- ══════════════ MAIN CONTENT ══════════════ -->
+  <main class="main-content">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button class="hamburger-btn" onclick="toggleSidebar()">☰</button>
+        <span class="page-title-top" id="top-bar-title">Inicio</span>
+      </div>
+      <div class="top-bar-right">
+        <button class="top-bar-icon-btn" onclick="showSection('citas',null)" title="Mis citas">📅</button>
+        <a href="evaluation.html" class="top-bar-icon-btn" title="Ver evaluación">📋</a>
+        <div class="avatar-placeholder avatar-sm" id="topbar-avatar" style="cursor:pointer">?</div>
+      </div>
+    </div>
+
+    <div class="dashboard-content">
+
+      <!-- ════════════ SECTION: INICIO ════════════ -->
+      <div class="section-panel active" id="section-inicio">
+        <div class="welcome-banner" id="welcome-banner">
+          <h2>Bienvenido, <span id="welcome-name">...</span> 👋</h2>
+          <p id="welcome-sub">Hoy es un buen día para entrenar. Sigue tu plan y logra tus metas.</p>
+        </div>
+
+        <!-- Stat cards -->
+        <div class="widget-grid" id="home-stats">
+          <div class="stat-card skeleton-card skeleton"></div>
+          <div class="stat-card skeleton-card skeleton"></div>
+          <div class="stat-card skeleton-card skeleton"></div>
+          <div class="stat-card skeleton-card skeleton"></div>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="quick-actions">
+          <button class="btn btn-secondary btn-sm" onclick="showSection('rutina',null)">🏋️ Ver Rutina</button>
+          <button class="btn btn-secondary btn-sm" onclick="showSection('alimentacion',null)">🥗 Ver Plan Alimenticio</button>
+          <a href="appointments.html" class="btn btn-primary btn-sm">📅 Agendar Coach</a>
+          <a href="evaluation.html"   class="btn btn-ghost btn-sm">📊 Ver Evaluación Completa</a>
+        </div>
+
+        <!-- Charts row -->
+        <div class="grid-2" style="margin-bottom:1.5rem">
+          <div class="chart-container">
+            <div class="chart-title">📈 Progreso de Peso</div>
+            <canvas id="homeWeightChart" height="200"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-header"><h4>📅 Próxima Cita</h4></div>
+            <div class="card-body" id="next-appt-card">
+              <div class="empty-state">
+                <div class="empty-state-icon">📅</div>
+                <div class="empty-state-title">Sin citas programadas</div>
+                <div class="empty-state-desc">Agenda una visita con tu coach para seguimiento personalizado.</div>
+                <a href="appointments.html" class="btn btn-primary btn-sm mt-3">Agendar ahora</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ SECTION: MI EVALUACIÓN ════════════ -->
+      <div class="section-panel" id="section-evaluacion">
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2 class="page-title">Mi Evaluación</h2>
+            <p class="page-subtitle">Resumen de tu última evaluación corporal</p>
+          </div>
+          <div class="page-actions">
+            <a href="evaluation.html" class="btn btn-primary btn-sm">Ver evaluación completa</a>
+          </div>
+        </div>
+        <div class="dashboard-content" style="padding-top:1.5rem">
+          <div class="widget-grid" id="eval-metrics-grid">
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+          </div>
+          <div class="card mt-3" id="eval-summary-card">
+            <div class="card-header"><h4>🧠 Diagnóstico IA</h4></div>
+            <div class="card-body" id="eval-diag-body">
+              <div class="skeleton skeleton-text" style="margin-bottom:.5rem"></div>
+              <div class="skeleton skeleton-text" style="width:80%;margin-bottom:.5rem"></div>
+              <div class="skeleton skeleton-text" style="width:60%"></div>
+            </div>
+          </div>
+          <div class="text-center mt-4">
+            <a href="evaluation.html" class="btn btn-secondary">📋 Ver historial de evaluaciones</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ SECTION: MI RUTINA ════════════ -->
+      <div class="section-panel" id="section-rutina">
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2 class="page-title">Mi Rutina</h2>
+            <p class="page-subtitle">Plan de entrenamiento mensual personalizado</p>
+          </div>
+        </div>
+        <div class="dashboard-content" style="padding-top:1.5rem">
+          <div class="tabs" id="routine-dash-tabs">
+            <button class="tab-btn active" onclick="showRoutineWeek(1,this)">Semana 1</button>
+            <button class="tab-btn" onclick="showRoutineWeek(2,this)">Semana 2</button>
+            <button class="tab-btn" onclick="showRoutineWeek(3,this)">Semana 3</button>
+            <button class="tab-btn" onclick="showRoutineWeek(4,this)">Semana 4</button>
+          </div>
+          <div id="dash-routine-weeks">
+            <div class="loader-center"><div class="loader"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ SECTION: MI ALIMENTACIÓN ════════════ -->
+      <div class="section-panel" id="section-alimentacion">
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2 class="page-title">Mi Alimentación</h2>
+            <p class="page-subtitle">Plan nutricional personalizado</p>
+          </div>
+        </div>
+        <div class="dashboard-content" style="padding-top:1.5rem">
+          <div class="grid-2" style="margin-bottom:1.5rem">
+            <div class="chart-container">
+              <div class="chart-title">Macronutrientes diarios</div>
+              <canvas id="dashMacrosChart" height="200"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-header"><h4>Resumen nutricional</h4></div>
+              <div class="card-body" id="dash-macro-summary"></div>
+            </div>
+          </div>
+          <div class="grid-2" id="dash-meals-grid">
+            <div class="loader-center"><div class="loader"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ SECTION: MI PROGRESO ════════════ -->
+      <div class="section-panel" id="section-progreso">
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2 class="page-title">Mi Progreso</h2>
+            <p class="page-subtitle">Registra y visualiza tu evolución</p>
+          </div>
+        </div>
+        <div class="dashboard-content" style="padding-top:1.5rem">
+          <!-- Add progress form -->
+          <div class="card mb-4">
+            <div class="card-header"><h4>➕ Nuevo Registro</h4></div>
+            <div class="card-body">
+              <div id="prog-alert" class="alert" style="display:none"></div>
+              <form id="progress-form">
+                <div class="grid-3">
+                  <div class="form-group">
+                    <label class="form-label">Peso (kg) <span class="required">*</span></label>
+                    <input class="form-input" type="number" id="prog-weight" placeholder="70.5" step="0.1" min="30" max="300" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">% Grasa corporal</label>
+                    <input class="form-input" type="number" id="prog-fat" placeholder="20" step="0.1">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Masa muscular (kg)</label>
+                    <input class="form-input" type="number" id="prog-muscle" placeholder="35" step="0.1">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Cintura (cm)</label>
+                    <input class="form-input" type="number" id="prog-waist" placeholder="80" step="0.1">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Cadera (cm)</label>
+                    <input class="form-input" type="number" id="prog-hip" placeholder="95" step="0.1">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Notas</label>
+                    <input class="form-input" type="text" id="prog-notes" placeholder="Ej. Me sentí con más energía">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="prog-submit-btn">Guardar registro</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Progress chart -->
+          <div class="chart-container mb-4">
+            <div class="chart-title">📈 Progreso de Peso</div>
+            <canvas id="progressWeightChart" height="200"></canvas>
+          </div>
+
+          <!-- Progress table -->
+          <div class="card">
+            <div class="card-header"><h4>📋 Historial de mediciones</h4></div>
+            <div style="overflow-x:auto">
+              <table class="table-dark" id="progress-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Peso</th>
+                    <th>% Grasa</th>
+                    <th>Músculo</th>
+                    <th>Cintura</th>
+                    <th>Cadera</th>
+                    <th>Notas</th>
+                  </tr>
+                </thead>
+                <tbody id="progress-tbody">
+                  <tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--color-text-muted)">Cargando historial...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ SECTION: MI COACH ════════════ -->
+      <div class="section-panel" id="section-coach">
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2 class="page-title">Mi Coach</h2>
+            <p class="page-subtitle">Tu entrenador personal asignado</p>
+          </div>
+        </div>
+        <div class="dashboard-content" style="padding-top:1.5rem">
+          <div class="grid-2">
+            <div id="coach-card-container">
+              <div class="loader-center"><div class="loader"></div></div>
+            </div>
+            <div class="card card-gold">
+              <div class="card-header"><h4>⭐ Servicio Premium</h4></div>
+              <div class="card-body">
+                <p style="font-size:.9rem;color:var(--color-text-muted);margin-bottom:1.25rem">
+                  Accede a evaluaciones mensuales presenciales con seguimiento y ajuste de tu plan.
+                </p>
+                <div style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.5rem">
+                  <div style="display:flex;align-items:center;gap:.5rem;font-size:.85rem">
+                    <span style="color:var(--color-gold)">✓</span> Visita mensual con coach certificado
+                  </div>
+                  <div style="display:flex;align-items:center;gap:.5rem;font-size:.85rem">
+                    <span style="color:var(--color-gold)">✓</span> Medición corporal completa
+                  </div>
+                  <div style="display:flex;align-items:center;gap:.5rem;font-size:.85rem">
+                    <span style="color:var(--color-gold)">✓</span> Ajuste de rutina según progreso
+                  </div>
+                  <div style="display:flex;align-items:center;gap:.5rem;font-size:.85rem">
+                    <span style="color:var(--color-gold)">✓</span> Plan alimenticio actualizado
+                  </div>
+                  <div style="display:flex;align-items:center;gap:.5rem;font-size:.85rem">
+                    <span style="color:var(--color-gold)">✓</span> Soporte por WhatsApp
+                  </div>
+                </div>
+                <a href="appointments.html" class="btn btn-primary btn-full">📅 Agendar evaluación con coach</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════ SECTION: CITAS ════════════ -->
+      <div class="section-panel" id="section-citas">
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2 class="page-title">Mis Citas</h2>
+            <p class="page-subtitle">Gestiona tus citas con el coach</p>
+          </div>
+          <div class="page-actions">
+            <a href="appointments.html" class="btn btn-primary">📅 Nueva cita</a>
+          </div>
+        </div>
+        <div class="dashboard-content" style="padding-top:1.5rem">
+          <div id="appointments-list">
+            <div class="loader-center"><div class="loader"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dashboard-content -->
+  </main>
+</div>
+
+<!-- ════════════ AI CHAT WIDGET ════════════ -->
+<button class="chat-toggle-btn" id="chat-toggle-btn" onclick="toggleChat()">
+  <span class="chat-icon">🤖</span>
+</button>
+
+<div class="chat-widget" id="chat-widget">
+  <div class="chat-header">
+    <div class="chat-header-info">
+      <span class="chat-header-icon">🤖</span>
+      <div>
+        <h4 style="margin:0;font-size:1rem;color:var(--color-gold)">FitPro IA</h4>
+        <small style="color:var(--color-text-muted);font-size:0.75rem">Asesor Fitness Inteligente</small>
+      </div>
+    </div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-body" id="chat-messages">
+    <div class="chat-message bot">
+      <div class="msg-bubble">¡Hola! Soy tu asistente de IA. ¿Tienes alguna duda sobre entrenamiento o nutrición?</div>
+    </div>
+  </div>
+  <div class="chat-input-area">
+    <input type="text" id="chat-input" placeholder="Pregunta algo..." onkeypress="handleChatKeyPress(event)">
+    <button class="chat-send-btn" onclick="sendChatMessage()">➤</button>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/dashboard-client.js"></script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitPro — Crear mi perfil</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    body { min-height:100vh; background:var(--color-bg); display:flex; flex-direction:column; }
+
+    .register-nav {
+      padding:1rem 2rem; display:flex; align-items:center; justify-content:space-between;
+      border-bottom:1px solid var(--color-border);
+      background:rgba(10,10,10,.7); backdrop-filter:blur(12px);
+      position:sticky; top:0; z-index:50;
+    }
+    .register-brand { display:flex; align-items:center; gap:.6rem; text-decoration:none; }
+    .register-brand-icon { width:36px; height:36px; background:linear-gradient(135deg,var(--color-gold),var(--color-gold-light)); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; }
+    .register-brand-name { font-family:var(--font-heading); font-size:1.3rem; font-weight:900; color:var(--color-text); }
+    .register-brand-name span { color:var(--color-gold); }
+
+    .register-wrapper {
+      flex:1; display:flex; align-items:flex-start; justify-content:center;
+      padding:3rem 1rem;
+    }
+
+    .register-box {
+      width:100%; max-width:680px;
+      background:var(--glass-bg); border:var(--glass-border);
+      border-radius:20px; padding:2.5rem;
+      box-shadow:var(--shadow-gold);
+    }
+
+    .register-header { text-align:center; margin-bottom:2rem; }
+    .register-header h1 { font-size:1.6rem; margin-bottom:.35rem; }
+    .register-header p  { font-size:.9rem; color:var(--color-text-muted); }
+
+    /* Step panels */
+    .step-panel { display:none; animation:slideUp .35s ease; }
+    .step-panel.active { display:block; }
+
+    /* Radio as pill buttons */
+    .radio-group { display:flex; gap:.5rem; flex-wrap:wrap; }
+    .radio-option { position:relative; }
+    .radio-option input[type="radio"] { position:absolute; opacity:0; pointer-events:none; }
+    .radio-option label {
+      display:flex; align-items:center; gap:.4rem;
+      padding:.55rem 1.1rem; border-radius:var(--radius-pill);
+      border:1px solid var(--color-border); background:var(--glass-bg);
+      font-size:.85rem; font-weight:600; color:var(--color-text-muted);
+      cursor:pointer; transition:var(--transition);
+    }
+    .radio-option input:checked + label {
+      border-color:var(--color-gold); background:rgba(201,168,76,.1);
+      color:var(--color-gold-light);
+      box-shadow:0 0 12px rgba(201,168,76,.2);
+    }
+    .radio-option label:hover { border-color:var(--color-gold-dim); color:var(--color-text); }
+
+    /* Days radio */
+    .days-group { display:flex; gap:.75rem; flex-wrap:wrap; }
+    .day-option { position:relative; }
+    .day-option input[type="radio"] { position:absolute; opacity:0; pointer-events:none; }
+    .day-option label {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      width:72px; height:72px; border-radius:var(--radius-card);
+      border:1px solid var(--color-border); background:var(--glass-bg);
+      cursor:pointer; transition:var(--transition); gap:.25rem;
+    }
+    .day-option label .day-num { font-family:var(--font-heading); font-size:1.6rem; font-weight:800; color:var(--color-text-muted); line-height:1; }
+    .day-option label .day-label { font-size:.62rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--color-text-faint); }
+    .day-option input:checked + label { border-color:var(--color-gold); background:rgba(201,168,76,.1); }
+    .day-option input:checked + label .day-num  { color:var(--color-gold); }
+    .day-option input:checked + label .day-label { color:var(--color-gold-light); }
+    .day-option label:hover { border-color:var(--color-gold-dim); }
+
+    /* Objectives grid */
+    .objectives-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:.75rem; }
+
+    /* Equipment / experience cards */
+    .eq-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.75rem; }
+    .eq-option { position:relative; }
+    .eq-option input { position:absolute; opacity:0; pointer-events:none; }
+    .eq-option label {
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.5rem;
+      padding:1.25rem 1rem; border-radius:var(--radius-card);
+      border:1px solid var(--color-border); background:var(--glass-bg);
+      cursor:pointer; transition:var(--transition); text-align:center; min-height:100px;
+    }
+    .eq-option label .eq-icon  { font-size:1.75rem; }
+    .eq-option label .eq-title { font-size:.82rem; font-weight:700; color:var(--color-text-muted); }
+    .eq-option label .eq-desc  { font-size:.72rem; color:var(--color-text-faint); }
+    .eq-option input:checked + label { border-color:var(--color-gold); background:rgba(201,168,76,.08); }
+    .eq-option input:checked + label .eq-title { color:var(--color-gold-light); }
+    .eq-option label:hover { border-color:var(--color-gold-dim); }
+
+    /* Step navigation buttons */
+    .step-nav { display:flex; justify-content:space-between; align-items:center; margin-top:2rem; gap:1rem; }
+
+    .gender-group { display:flex; gap:.75rem; }
+    .gender-option { position:relative; flex:1; }
+    .gender-option input { position:absolute; opacity:0; pointer-events:none; }
+    .gender-option label {
+      display:flex; align-items:center; justify-content:center; gap:.5rem;
+      padding:.75rem; border-radius:var(--radius-card);
+      border:1px solid var(--color-border); background:var(--glass-bg);
+      cursor:pointer; transition:var(--transition); font-weight:600; color:var(--color-text-muted);
+    }
+    .gender-option input:checked + label { border-color:var(--color-gold); background:rgba(201,168,76,.1); color:var(--color-gold-light); }
+    .gender-option label:hover { border-color:var(--color-gold-dim); color:var(--color-text); }
+
+    .activity-grid { display:grid; gap:.5rem; }
+    .act-option { position:relative; }
+    .act-option input { position:absolute; opacity:0; pointer-events:none; }
+    .act-option label {
+      display:flex; align-items:center; gap:.75rem;
+      padding:.75rem 1rem; border-radius:var(--radius-card);
+      border:1px solid var(--color-border); background:var(--glass-bg);
+      cursor:pointer; transition:var(--transition);
+    }
+    .act-option label .act-title { font-size:.88rem; font-weight:600; color:var(--color-text-muted); }
+    .act-option label .act-desc  { font-size:.76rem; color:var(--color-text-faint); }
+    .act-option input:checked + label { border-color:var(--color-gold); background:rgba(201,168,76,.08); }
+    .act-option input:checked + label .act-title { color:var(--color-gold-light); }
+    .act-option label:hover { border-color:var(--color-gold-dim); }
+    .act-dot { width:8px; height:8px; border-radius:50%; background:var(--color-border); flex-shrink:0; }
+    .act-option input:checked + label .act-dot { background:var(--color-gold); box-shadow:0 0 8px rgba(201,168,76,.4); }
+
+    @media(max-width:600px){
+      .register-box { padding:1.5rem; }
+      .objectives-grid { grid-template-columns:1fr; }
+      .eq-grid { grid-template-columns:1fr; }
+      .days-group { gap:.5rem; }
+      .day-option label { width:60px; height:60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="register-nav">
+    <a href="index.html" class="register-brand">
+      <div class="register-brand-icon">💪</div>
+      <span class="register-brand-name">Fit<span>Pro</span></span>
+    </a>
+    <a href="index.html" class="btn btn-ghost btn-sm">← Volver</a>
+  </nav>
+
+  <div class="register-wrapper">
+    <div class="register-box">
+      <div class="register-header">
+        <h1>Crea tu perfil <span class="text-gold">FitPro</span></h1>
+        <p>Completa los pasos para obtener tu evaluación corporal con IA</p>
+      </div>
+
+      <!-- Step Indicator -->
+      <div class="step-indicator" id="step-indicator">
+        <div class="step-item active" data-step="1">
+          <div class="step-circle">1</div>
+          <span class="step-label">Personal</span>
+        </div>
+        <div class="step-connector" id="conn-1"></div>
+        <div class="step-item" data-step="2">
+          <div class="step-circle">2</div>
+          <span class="step-label">Físico</span>
+        </div>
+        <div class="step-connector" id="conn-2"></div>
+        <div class="step-item" data-step="3">
+          <div class="step-circle">3</div>
+          <span class="step-label">Experiencia</span>
+        </div>
+        <div class="step-connector" id="conn-3"></div>
+        <div class="step-item" data-step="4">
+          <div class="step-circle">4</div>
+          <span class="step-label">Objetivos</span>
+        </div>
+      </div>
+
+      <!-- Global error -->
+      <div id="reg-alert" class="alert alert-error" style="display:none"></div>
+
+      <!-- ======== STEP 1: Datos Personales ======== -->
+      <div class="step-panel active" id="step-1">
+        <h4 class="section-title">Datos Personales</h4>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="fullName">Nombre completo <span class="required">*</span></label>
+            <input class="form-input" type="text" id="fullName" placeholder="Ej. María González" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="age">Edad <span class="required">*</span></label>
+            <input class="form-input" type="number" id="age" placeholder="25" min="14" max="80" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Sexo <span class="required">*</span></label>
+          <div class="gender-group">
+            <div class="gender-option">
+              <input type="radio" name="gender" id="gender-m" value="M" required>
+              <label for="gender-m">♂ Masculino</label>
+            </div>
+            <div class="gender-option">
+              <input type="radio" name="gender" id="gender-f" value="F">
+              <label for="gender-f">♀ Femenino</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="email1">Correo electrónico <span class="required">*</span></label>
+            <input class="form-input" type="email" id="email1" placeholder="tu@correo.com" required autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="phone">Teléfono</label>
+            <input class="form-input" type="tel" id="phone" placeholder="55 1234 5678">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="city">Ciudad</label>
+          <input class="form-input" type="text" id="city" placeholder="Ej. Ciudad de México">
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="pass1">Contraseña <span class="required">*</span></label>
+            <input class="form-input" type="password" id="pass1" placeholder="Mínimo 8 caracteres" required autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pass2">Confirmar contraseña <span class="required">*</span></label>
+            <input class="form-input" type="password" id="pass2" placeholder="Repite tu contraseña" required autocomplete="new-password">
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <span></span>
+          <button class="btn btn-primary" onclick="nextStep(1)">Siguiente → Datos Físicos</button>
+        </div>
+      </div>
+
+      <!-- ======== STEP 2: Datos Físicos ======== -->
+      <div class="step-panel" id="step-2">
+        <h4 class="section-title">Datos Físicos</h4>
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label" for="weight">Peso actual (kg) <span class="required">*</span></label>
+            <input class="form-input" type="number" id="weight" placeholder="70" min="30" max="300" step="0.1" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="height">Estatura (cm) <span class="required">*</span></label>
+            <input class="form-input" type="number" id="height" placeholder="170" min="100" max="250" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bodyFat">% Grasa corporal</label>
+            <input class="form-input" type="number" id="bodyFat" placeholder="20" min="3" max="60" step="0.1">
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label" for="visceralFat">Grasa visceral (1-12)</label>
+            <input class="form-input" type="number" id="visceralFat" placeholder="5" min="1" max="12">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="muscleMass">Masa muscular (kg)</label>
+            <input class="form-input" type="number" id="muscleMass" placeholder="35" min="10" max="120" step="0.1">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="waist">Cintura (cm)</label>
+            <input class="form-input" type="number" id="waist" placeholder="80" min="40" max="200" step="0.1">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="hip">Cadera (cm)</label>
+            <input class="form-input" type="number" id="hip" placeholder="95" min="40" max="200" step="0.1">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="activityLevel">Nivel de actividad <span class="required">*</span></label>
+            <select class="form-select" id="activityLevel" required>
+              <option value="">Selecciona...</option>
+              <option value="sedentary">Sedentario (sin ejercicio)</option>
+              <option value="light">Ligero (1-2 días/semana)</option>
+              <option value="moderate">Moderado (3-4 días/semana)</option>
+              <option value="active">Activo (5-6 días/semana)</option>
+              <option value="very_active">Muy activo (2x/día)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn btn-ghost" onclick="prevStep(2)">← Anterior</button>
+          <button class="btn btn-primary" onclick="nextStep(2)">Siguiente → Experiencia</button>
+        </div>
+      </div>
+
+      <!-- ======== STEP 3: Experiencia y Equipo ======== -->
+      <div class="step-panel" id="step-3">
+        <h4 class="section-title">Experiencia y Equipo</h4>
+
+        <div class="form-group">
+          <label class="form-label">Nivel de experiencia <span class="required">*</span></label>
+          <div class="eq-grid">
+            <div class="eq-option">
+              <input type="radio" name="experience" id="exp-beg" value="beginner" required>
+              <label for="exp-beg">
+                <span class="eq-icon">🌱</span>
+                <span class="eq-title">Principiante</span>
+                <span class="eq-desc">0-6 meses de entrenamiento</span>
+              </label>
+            </div>
+            <div class="eq-option">
+              <input type="radio" name="experience" id="exp-int" value="intermediate">
+              <label for="exp-int">
+                <span class="eq-icon">💪</span>
+                <span class="eq-title">Intermedio</span>
+                <span class="eq-desc">6 meses — 2 años</span>
+              </label>
+            </div>
+            <div class="eq-option">
+              <input type="radio" name="experience" id="exp-adv" value="advanced">
+              <label for="exp-adv">
+                <span class="eq-icon">🏆</span>
+                <span class="eq-title">Avanzado</span>
+                <span class="eq-desc">Más de 2 años</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:1.5rem">
+          <label class="form-label">Días disponibles por semana <span class="required">*</span></label>
+          <div class="days-group">
+            <div class="day-option">
+              <input type="radio" name="days" id="days-3" value="3" required>
+              <label for="days-3"><span class="day-num">3</span><span class="day-label">días</span></label>
+            </div>
+            <div class="day-option">
+              <input type="radio" name="days" id="days-4" value="4">
+              <label for="days-4"><span class="day-num">4</span><span class="day-label">días</span></label>
+            </div>
+            <div class="day-option">
+              <input type="radio" name="days" id="days-5" value="5">
+              <label for="days-5"><span class="day-num">5</span><span class="day-label">días</span></label>
+            </div>
+            <div class="day-option">
+              <input type="radio" name="days" id="days-6" value="6">
+              <label for="days-6"><span class="day-num">6</span><span class="day-label">días</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:1.5rem">
+          <label class="form-label">Equipo disponible <span class="required">*</span></label>
+          <div class="eq-grid">
+            <div class="eq-option">
+              <input type="radio" name="equipment" id="eq-gym" value="full_gym" required>
+              <label for="eq-gym">
+                <span class="eq-icon">🏋️</span>
+                <span class="eq-title">Gimnasio completo</span>
+                <span class="eq-desc">Máquinas, pesas, cables</span>
+              </label>
+            </div>
+            <div class="eq-option">
+              <input type="radio" name="equipment" id="eq-basic" value="basic">
+              <label for="eq-basic">
+                <span class="eq-icon">🥊</span>
+                <span class="eq-title">Equipo básico</span>
+                <span class="eq-desc">Mancuernas, barra, bandas</span>
+              </label>
+            </div>
+            <div class="eq-option">
+              <input type="radio" name="equipment" id="eq-home" value="home">
+              <label for="eq-home">
+                <span class="eq-icon">🏠</span>
+                <span class="eq-title">En casa</span>
+                <span class="eq-desc">Sin equipo o mínimo</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn btn-ghost" onclick="prevStep(3)">← Anterior</button>
+          <button class="btn btn-primary" onclick="nextStep(3)">Siguiente → Objetivos</button>
+        </div>
+      </div>
+
+      <!-- ======== STEP 4: Objetivos ======== -->
+      <div class="step-panel" id="step-4">
+        <h4 class="section-title">¿Cuáles son tus objetivos?</h4>
+        <p class="text-muted mb-3" style="font-size:.88rem">Selecciona todos los que apliquen (mínimo 1)</p>
+
+        <div class="objectives-grid" id="objectives-grid">
+          <div class="objective-card" data-value="muscle_gain">
+            <div class="obj-checkbox">✓</div>
+            <span class="obj-icon">💪</span>
+            <div>
+              <div class="obj-title">Ganar masa muscular</div>
+              <div class="obj-desc">Aumentar tamaño y fuerza muscular</div>
+            </div>
+          </div>
+          <div class="objective-card" data-value="fat_loss">
+            <div class="obj-checkbox">✓</div>
+            <span class="obj-icon">🔥</span>
+            <div>
+              <div class="obj-title">Perder grasa corporal</div>
+              <div class="obj-desc">Reducir % de grasa total</div>
+            </div>
+          </div>
+          <div class="objective-card" data-value="visceral_reduction">
+            <div class="obj-checkbox">✓</div>
+            <span class="obj-icon">⬇️</span>
+            <div>
+              <div class="obj-title">Reducir grasa visceral</div>
+              <div class="obj-desc">Mejorar salud interna</div>
+            </div>
+          </div>
+          <div class="objective-card" data-value="definition">
+            <div class="obj-checkbox">✓</div>
+            <span class="obj-icon">✂️</span>
+            <div>
+              <div class="obj-title">Definir músculos</div>
+              <div class="obj-desc">Marcar y tonificar el cuerpo</div>
+            </div>
+          </div>
+          <div class="objective-card" data-value="fitness">
+            <div class="obj-checkbox">✓</div>
+            <span class="obj-icon">🏃</span>
+            <div>
+              <div class="obj-title">Mejorar condición física</div>
+              <div class="obj-desc">Resistencia y rendimiento</div>
+            </div>
+          </div>
+          <div class="objective-card" data-value="health">
+            <div class="obj-checkbox">✓</div>
+            <span class="obj-icon">❤️</span>
+            <div>
+              <div class="obj-title">Mejorar salud general</div>
+              <div class="obj-desc">Bienestar integral</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:2rem;padding:1.25rem;background:rgba(201,168,76,.06);border:1px solid var(--color-gold-dim);border-radius:var(--radius-card)">
+          <p style="font-size:.82rem;color:var(--color-text-muted);display:flex;gap:.5rem;align-items:flex-start">
+            <span style="color:var(--color-gold);flex-shrink:0">⚡</span>
+            Al crear tu perfil, nuestra IA generará tu evaluación corporal completa, rutina mensual y plan alimenticio personalizado.
+          </p>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn btn-ghost" onclick="prevStep(4)">← Anterior</button>
+          <button class="btn btn-primary btn-lg" id="submit-btn" onclick="submitRegistration()">
+            🚀 Crear mi perfil y obtener evaluación
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/register.js"></script>
+</body>
+</html>

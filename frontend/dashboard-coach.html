@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitPro — Dashboard Coach</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="dashboard-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <div class="logo-icon">💪</div>
+      <span class="logo-text">Fit<span>Pro</span></span>
+    </a>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Panel Coach</div>
+      <div class="nav-item active" onclick="showSection('inicio',this)">
+        <span class="nav-icon">🏠</span><span class="nav-label">Inicio</span>
+      </div>
+      <div class="nav-item" onclick="showSection('clientes',this)">
+        <span class="nav-icon">👥</span><span class="nav-label">Mis Clientes</span>
+      </div>
+      <div class="nav-item" onclick="showSection('citas',this)">
+        <span class="nav-icon">📅</span><span class="nav-label">Citas</span>
+        <span class="nav-badge" id="coach-appt-badge" style="display:none">0</span>
+      </div>
+      <div class="nav-item" onclick="showSection('rutinas',this)">
+        <span class="nav-icon">🏋️</span><span class="nav-label">Gestionar Rutinas</span>
+      </div>
+      <div class="nav-section-label">Cuenta</div>
+      <div class="nav-item nav-item-danger" onclick="clearSession()">
+        <span class="nav-icon">🚪</span><span class="nav-label">Cerrar sesión</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="avatar-placeholder avatar-sm" id="coach-sidebar-avatar">?</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="coach-sidebar-name">Cargando...</div>
+          <div class="sidebar-user-role" style="color:var(--color-gold)">Coach</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <main class="main-content">
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button class="hamburger-btn" onclick="toggleSidebar()">☰</button>
+        <span class="page-title-top" id="coach-top-title">Inicio</span>
+      </div>
+      <div class="top-bar-right">
+        <div class="avatar-placeholder avatar-sm" id="coach-topbar-avatar">?</div>
+      </div>
+    </div>
+
+    <div class="dashboard-content">
+
+      <!-- ════════ INICIO ════════ -->
+      <div class="section-panel active" id="section-inicio">
+        <div class="welcome-banner">
+          <h2>Panel Coach — <span id="coach-welcome-name" class="text-gold">...</span></h2>
+          <p>"El éxito de tus clientes es tu mayor logro como coach."</p>
+        </div>
+
+        <!-- Coach profile card + stats -->
+        <div class="grid-2 mb-4">
+          <div class="card card-gold">
+            <div class="card-body" style="text-align:center">
+              <div class="coach-avatar-placeholder" id="coach-profile-avatar" style="margin:0 auto 1rem">C</div>
+              <div class="coach-name" id="coach-profile-name">Coach</div>
+              <div class="coach-title">Entrenador Certificado FitPro</div>
+              <div class="coach-specialties mt-2" id="coach-profile-specs"></div>
+              <div class="rating-stars mt-2">★★★★★</div>
+            </div>
+          </div>
+          <div class="widget-grid" id="coach-stats-grid">
+            <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-content"><div class="stat-number" id="stat-clients">—</div><div class="stat-label">Total Clientes</div></div></div>
+            <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-content"><div class="stat-number" id="stat-appts">—</div><div class="stat-label">Citas este mes</div></div></div>
+            <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-content"><div class="stat-number" id="stat-evals">—</div><div class="stat-label">Evaluaciones</div></div></div>
+          </div>
+        </div>
+
+        <!-- Today's appointments -->
+        <div class="card">
+          <div class="card-header"><h4>📅 Citas de hoy</h4></div>
+          <div class="card-body" id="today-appts-list">
+            <div class="loader-center"><div class="loader"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════ CLIENTES ════════ -->
+      <div class="section-panel" id="section-clientes">
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2 class="page-title">Mis Clientes</h2>
+            <p class="page-subtitle">Gestiona y monitorea a tus clientes asignados</p>
+          </div>
+        </div>
+        <div class="dashboard-content" style="padding-top:1.5rem">
+          <!-- Search -->
+          <div style="display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap">
+            <input class="form-input" type="search" id="client-search" placeholder="🔍 Buscar cliente..." style="max-width:300px" oninput="filterClients()">
+          </div>
+
+          <div class="card">
+            <div style="overflow-x:auto">
+              <table class="table-dark" id="clients-table">
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Objetivo</th>
+                    <th>Última evaluación</th>
+                    <th>Peso actual</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="clients-tbody">
+                  <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--color-text-muted)">Cargando clientes...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Client detail panel (hidden by default) -->
+          <div id="client-detail-panel" style="display:none;margin-top:1.5rem">
+            <div class="card card-gold">
+              <div class="card-header">
+                <h4 id="client-detail-name">Detalle de cliente</h4>
+                <button class="btn btn-ghost btn-sm" onclick="closeClientDetail()">✕ Cerrar</button>
+              </div>
+              <div class="card-body">
+                <div class="grid-2">
+                  <div id="client-detail-metrics"></div>
+                  <div id="client-detail-chart" class="chart-container">
+                    <div class="chart-title">Progreso</div>
+                    <canvas id="clientProgressChart" height="160"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════ CITAS ════════ -->
+      <div class="section-panel" id="section-citas">
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2 class="page-title">Gestión de Citas</h2>
+            <p class="page-subtitle">Confirma, realiza o cancela citas con tus clientes</p>
+          </div>
+        </div>
+        <div class="dashboard-content" style="padding-top:1.5rem">
+          <!-- Filter -->
+          <div style="display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap">
+            <button class="btn btn-sm btn-primary" onclick="filterAppts('all',this)">Todas</button>
+            <button class="btn btn-sm btn-ghost" onclick="filterAppts('pending',this)">Pendientes</button>
+            <button class="btn btn-sm btn-ghost" onclick="filterAppts('confirmed',this)">Confirmadas</button>
+            <button class="btn btn-sm btn-ghost" onclick="filterAppts('done',this)">Realizadas</button>
+          </div>
+
+          <div id="coach-appts-list">
+            <div class="loader-center"><div class="loader"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════ RUTINAS ════════ -->
+      <div class="section-panel" id="section-rutinas">
+        <div class="page-header">
+          <div class="page-header-content">
+            <h2 class="page-title">Gestionar Rutinas</h2>
+            <p class="page-subtitle">Añade notas y personaliza la rutina de tus clientes</p>
+          </div>
+        </div>
+        <div class="dashboard-content" style="padding-top:1.5rem">
+          <div class="card" style="max-width:600px">
+            <div class="card-header"><h4>✏️ Notas de rutina</h4></div>
+            <div class="card-body">
+              <div id="routine-alert" class="alert" style="display:none"></div>
+              <div class="form-group">
+                <label class="form-label">Seleccionar cliente</label>
+                <select class="form-select" id="routine-client-select">
+                  <option value="">Selecciona un cliente...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Notas del coach para esta rutina</label>
+                <textarea class="form-textarea" id="routine-notes" rows="6" placeholder="Ej. Esta semana enfocarse en la técnica del peso muerto. Aumentar peso en sentadilla si el cliente lo tolera..."></textarea>
+              </div>
+              <button class="btn btn-primary" id="save-notes-btn" onclick="saveRoutineNotes()">💾 Guardar notas</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Appointment Status Modal -->
+<div class="modal-overlay hidden" id="appt-modal">
+  <div class="modal-content" style="max-width:480px">
+    <div class="modal-header">
+      <h3>Actualizar estado de cita</h3>
+      <button class="modal-close" onclick="closeApptModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Estado</label>
+        <div class="radio-group">
+          <div class="radio-option"><input type="radio" name="appt-status" id="st-confirmed" value="confirmed"><label for="st-confirmed">Confirmar</label></div>
+          <div class="radio-option"><input type="radio" name="appt-status" id="st-done" value="done"><label for="st-done">Realizada</label></div>
+          <div class="radio-option"><input type="radio" name="appt-status" id="st-cancelled" value="cancelled"><label for="st-cancelled">Cancelar</label></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notas de la cita</label>
+        <textarea class="form-textarea" id="appt-modal-notes" rows="4" placeholder="Observaciones de la sesión..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeApptModal()">Cancelar</button>
+      <button class="btn btn-primary" id="appt-modal-save" onclick="saveApptStatus()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/dashboard-coach.js"></script>
+</body>
+</html>

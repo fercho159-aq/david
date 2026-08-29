@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitPro — Tu Evaluación Corporal</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    body { background:var(--color-bg); }
+
+    /* NAV */
+    .eval-nav {
+      position:sticky; top:0; z-index:100;
+      background:rgba(10,10,10,.85); backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--color-border);
+      padding:1rem 2rem; display:flex; align-items:center; justify-content:space-between;
+    }
+    .eval-brand { display:flex; align-items:center; gap:.6rem; text-decoration:none; }
+    .eval-brand-icon { width:36px; height:36px; background:linear-gradient(135deg,var(--color-gold),var(--color-gold-light)); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; }
+    .eval-brand-name { font-family:var(--font-heading); font-size:1.3rem; font-weight:900; color:var(--color-text); }
+    .eval-brand-name span { color:var(--color-gold); }
+
+    /* HERO BANNER */
+    .eval-hero {
+      background:linear-gradient(135deg, rgba(201,168,76,.1) 0%, rgba(240,192,64,.05) 40%, transparent 70%);
+      border-bottom:1px solid var(--color-gold-dim);
+      padding:3.5rem 0 2.5rem;
+      position:relative; overflow:hidden;
+    }
+    .eval-hero::before {
+      content:'📊';
+      position:absolute; right:5%; top:50%; transform:translateY(-50%);
+      font-size:8rem; opacity:.06; pointer-events:none;
+    }
+    .eval-hero-label { font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--color-gold); margin-bottom:.75rem; }
+    .eval-hero-title { font-family:var(--font-heading); font-size:clamp(1.8rem,4vw,2.8rem); font-weight:900; margin-bottom:.5rem; }
+    .eval-hero-sub   { font-size:.95rem; color:var(--color-text-muted); }
+    .eval-hero-date  { font-size:.82rem; color:var(--color-text-faint); margin-top:.5rem; }
+
+    /* MAIN LAYOUT */
+    .eval-content { padding:3rem 0; }
+
+    /* Section headers */
+    .eval-section { margin-bottom:3rem; }
+    .eval-section-title {
+      font-family:var(--font-heading); font-size:1.25rem; font-weight:800;
+      color:var(--color-text); margin-bottom:1.5rem; padding-bottom:.6rem;
+      border-bottom:2px solid var(--color-gold-dim); display:flex; align-items:center; gap:.6rem;
+    }
+    .eval-section-title .icon { font-size:1.15rem; }
+
+    /* Stat cards for IMC etc */
+    .main-metrics-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.25rem; }
+
+    /* Diagnosis card */
+    .diagnosis-card {
+      background:rgba(201,168,76,.05); border:1.5px solid rgba(201,168,76,.35);
+      border-radius:var(--radius-card); padding:2rem;
+      position:relative; overflow:hidden;
+      box-shadow: 0 0 30px rgba(201,168,76,.1);
+    }
+    .diagnosis-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:3px;
+      background:linear-gradient(90deg,var(--color-gold),var(--color-gold-light),var(--color-gold));
+    }
+    .diagnosis-text { font-size:.96rem; color:var(--color-text-secondary); line-height:1.85; }
+
+    /* Body comp grid */
+    .body-comp-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+
+    /* Strategy cards */
+    .strategy-card {
+      background:var(--glass-bg); border:var(--glass-border);
+      border-radius:var(--radius-card); padding:1.5rem;
+      text-align:center; transition:var(--transition);
+    }
+    .strategy-card:hover { border-color:var(--color-gold-dim); transform:translateY(-2px); }
+    .strategy-icon { font-size:2rem; margin-bottom:.75rem; }
+    .strategy-title { font-family:var(--font-heading); font-size:.85rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--color-text-muted); margin-bottom:.5rem; }
+    .strategy-value { font-family:var(--font-heading); font-size:1.25rem; font-weight:800; color:var(--color-gold-light); }
+    .strategy-desc  { font-size:.8rem; color:var(--color-text-faint); margin-top:.3rem; }
+
+    /* Routine day card */
+    .day-card {
+      background:var(--color-surface-2); border:1px solid var(--color-border);
+      border-radius:var(--radius-card); margin-bottom:.75rem; overflow:hidden;
+    }
+    .day-card-header {
+      background:rgba(201,168,76,.08); border-bottom:1px solid var(--color-border);
+      padding:.85rem 1.25rem; display:flex; align-items:center; justify-content:space-between;
+    }
+    .day-card-name { font-family:var(--font-heading); font-size:.9rem; font-weight:700; color:var(--color-gold-light); }
+    .day-card-muscle { font-size:.78rem; color:var(--color-text-muted); }
+
+    /* Meal cards */
+    .meal-card {
+      background:var(--glass-bg); border:var(--glass-border);
+      border-radius:var(--radius-card); padding:1.5rem;
+      transition:var(--transition);
+    }
+    .meal-card:hover { border-color:var(--color-gold-dim); }
+    .meal-type { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--color-gold); margin-bottom:.5rem; }
+    .meal-name { font-family:var(--font-heading); font-size:1rem; font-weight:700; color:var(--color-text); margin-bottom:.75rem; }
+    .meal-item { display:flex; justify-content:space-between; padding:.4rem 0; border-bottom:1px solid var(--color-border); font-size:.82rem; }
+    .meal-item:last-child { border:none; }
+    .meal-food   { color:var(--color-text-secondary); }
+    .meal-amount { color:var(--color-gold); font-weight:600; }
+    .meal-cals   { font-size:.82rem; color:var(--color-text-muted); margin-top:.75rem; font-weight:600; }
+
+    /* Supplement card */
+    .supp-card {
+      background:var(--glass-bg); border:var(--glass-border);
+      border-radius:var(--radius-card); padding:1.25rem;
+      display:flex; align-items:flex-start; gap:1rem;
+    }
+    .supp-icon { font-size:1.75rem; flex-shrink:0; }
+    .supp-name { font-weight:700; font-size:.95rem; color:var(--color-text); margin-bottom:.2rem; }
+    .supp-dose { font-size:.8rem; color:var(--color-gold); font-weight:600; }
+    .supp-desc { font-size:.8rem; color:var(--color-text-muted); margin-top:.2rem; }
+
+    /* CTA Premium */
+    .cta-premium {
+      background:linear-gradient(135deg,rgba(201,168,76,.1) 0%,rgba(240,192,64,.05) 100%);
+      border:2px solid rgba(201,168,76,.4); border-radius:20px;
+      padding:3rem 2.5rem; text-align:center; position:relative; overflow:hidden;
+    }
+    .cta-premium::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(ellipse 60% 50% at 50% 0%, rgba(201,168,76,.12), transparent);
+    }
+    .cta-premium-label { font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--color-gold); margin-bottom:1rem; }
+    .cta-premium-title { font-family:var(--font-heading); font-size:clamp(1.4rem,3vw,2rem); font-weight:900; margin-bottom:.75rem; }
+    .cta-premium-desc  { color:var(--color-text-muted); max-width:500px; margin:0 auto 2rem; font-size:.95rem; }
+    .cta-checklist {
+      display:inline-grid; grid-template-columns:repeat(2,1fr); gap:.75rem 2rem;
+      margin-bottom:2rem; text-align:left;
+    }
+    .cta-check { display:flex; align-items:center; gap:.6rem; font-size:.88rem; color:var(--color-text-secondary); }
+    .cta-check::before { content:'✓'; color:var(--color-gold); font-weight:700; flex-shrink:0; }
+
+    /* Chart wrapper */
+    .chart-wrap { position:relative; height:280px; }
+
+    /* Macro summary chips */
+    .macro-chips { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+    .macro-chip { flex:1; min-width:90px; padding:.75rem; background:var(--glass-bg); border:var(--glass-border); border-radius:var(--radius-card); text-align:center; }
+    .macro-chip-val  { font-family:var(--font-heading); font-size:1.35rem; font-weight:800; }
+    .macro-chip-label{ font-size:.72rem; color:var(--color-text-muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+    .macro-chip.protein .macro-chip-val { color:var(--color-success); }
+    .macro-chip.carbs   .macro-chip-val { color:var(--color-gold); }
+    .macro-chip.fats    .macro-chip-val { color:var(--color-error); }
+
+    /* Loading state */
+    .page-loader { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:60vh; gap:1rem; }
+    .page-loader p { color:var(--color-text-muted); font-size:.9rem; }
+
+    @media(max-width:768px){
+      .main-metrics-grid { grid-template-columns:repeat(2,1fr); }
+      .body-comp-grid { grid-template-columns:1fr; }
+      .cta-checklist { grid-template-columns:1fr; }
+      .eval-hero { padding:2rem 0 1.5rem; }
+    }
+    @media(max-width:480px){
+      .main-metrics-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="eval-nav">
+    <a href="dashboard-client.html" class="eval-brand">
+      <div class="eval-brand-icon">💪</div>
+      <span class="eval-brand-name">Fit<span>Pro</span></span>
+    </a>
+    <div style="display:flex;gap:.75rem;align-items:center">
+      <a href="dashboard-client.html" class="btn btn-ghost btn-sm">← Mi Dashboard</a>
+      <button onclick="window.print()" class="btn btn-secondary btn-sm">🖨 Imprimir</button>
+    </div>
+  </nav>
+
+  <!-- HERO BANNER -->
+  <div class="eval-hero" id="eval-hero">
+    <div class="container">
+      <div class="eval-hero-label">📋 Evaluación Corporal Completa</div>
+      <h1 class="eval-hero-title" id="eval-hero-title">Tu Evaluación Corporal</h1>
+      <p class="eval-hero-sub" id="eval-hero-sub">Análisis personalizado generado por inteligencia artificial</p>
+      <p class="eval-hero-date" id="eval-hero-date">Cargando...</p>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="eval-content" id="eval-body">
+    <div class="container">
+
+      <!-- Page loader -->
+      <div class="page-loader" id="page-loader">
+        <div class="loader loader-lg"></div>
+        <p>Cargando tu evaluación personalizada...</p>
+      </div>
+
+      <!-- Content sections (hidden until loaded) -->
+      <div id="eval-sections" style="display:none">
+
+        <!-- 1. Métricas principales -->
+        <div class="eval-section">
+          <div class="eval-section-title"><span class="icon">📊</span> Métricas Principales</div>
+          <div class="main-metrics-grid" id="main-metrics-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 2. Diagnóstico IA -->
+        <div class="eval-section">
+          <div class="eval-section-title"><span class="icon">🧠</span> Diagnóstico por Inteligencia Artificial</div>
+          <div class="diagnosis-card">
+            <p class="diagnosis-text" id="diagnosis-text">Cargando diagnóstico...</p>
+          </div>
+        </div>
+
+        <!-- 3. Composición corporal -->
+        <div class="eval-section">
+          <div class="eval-section-title"><span class="icon">⚖️</span> Composición Corporal</div>
+          <div class="body-comp-grid">
+            <div class="card">
+              <div class="card-header"><h4>Análisis Radar</h4></div>
+              <div class="card-body">
+                <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h4>Métricas Detalladas</h4></div>
+              <div class="card-body" id="metrics-table"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Estrategia -->
+        <div class="eval-section">
+          <div class="eval-section-title"><span class="icon">🎯</span> Tu Estrategia</div>
+          <div class="grid-3" id="strategy-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 5. Rutina mensual -->
+        <div class="eval-section">
+          <div class="eval-section-title"><span class="icon">🏋️</span> Tu Rutina Mensual</div>
+          <div class="tabs" id="routine-tabs">
+            <button class="tab-btn active" onclick="showWeek(1,this)">Semana 1</button>
+            <button class="tab-btn" onclick="showWeek(2,this)">Semana 2</button>
+            <button class="tab-btn" onclick="showWeek(3,this)">Semana 3</button>
+            <button class="tab-btn" onclick="showWeek(4,this)">Semana 4</button>
+          </div>
+          <div id="routine-weeks">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 6. Plan alimenticio -->
+        <div class="eval-section">
+          <div class="eval-section-title"><span class="icon">🥗</span> Tu Plan Alimenticio</div>
+          <div class="grid-2" style="margin-bottom:1.5rem">
+            <div class="chart-container">
+              <div class="chart-title">Distribución de Macronutrientes</div>
+              <canvas id="macrosChart" height="180"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-header"><h4>Resumen Diario</h4></div>
+              <div class="card-body" id="macro-summary"></div>
+            </div>
+          </div>
+          <div class="grid-2" id="meals-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 7. Suplementación -->
+        <div class="eval-section">
+          <div class="eval-section-title"><span class="icon">💊</span> Suplementación Sugerida</div>
+          <div class="grid-3" id="supplements-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 8. CTA Premium -->
+        <div class="eval-section">
+          <div class="cta-premium">
+            <div class="cta-premium-label">⭐ Servicio Premium</div>
+            <h2 class="cta-premium-title">Evaluación Personalizada <span class="text-gold">con Coach</span></h2>
+            <p class="cta-premium-desc">Lleva tus resultados al siguiente nivel con la guía de un coach certificado que monitorea tu progreso mensualmente.</p>
+            <div class="cta-checklist">
+              <div class="cta-check">Visita mensual con coach</div>
+              <div class="cta-check">Medición corporal completa</div>
+              <div class="cta-check">Ajuste de rutina mensual</div>
+              <div class="cta-check">Plan alimenticio actualizado</div>
+              <div class="cta-check">Seguimiento de progreso</div>
+              <div class="cta-check">Soporte por WhatsApp</div>
+            </div>
+            <a href="appointments.html" class="btn btn-primary btn-lg">
+              📅 Solicitar visita del coach
+            </a>
+          </div>
+        </div>
+
+      </div><!-- /eval-sections -->
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/evaluation.js"></script>
+</body>
+</html>
